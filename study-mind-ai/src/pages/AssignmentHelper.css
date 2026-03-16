@@ -1,0 +1,138 @@
+.assignment-helper {
+  padding-top: 90px;
+  min-height: 100vh;
+}
+
+.ah-header {
+  text-align: center;
+  margin-bottom: var(--spacing-6);
+}
+
+.ah-header h2 {
+  font-size: 2rem;
+  margin-bottom: var(--spacing-2);
+}
+
+.ah-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-6);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-6) var(--spacing-8);
+}
+
+/* Input Panel */
+.ah-form-card {
+  height: 100%;
+}
+
+.ah-input-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  height: 100%;
+}
+
+.solve-btn {
+  margin-top: auto;
+  padding: var(--spacing-3);
+  font-size: 1.1rem;
+}
+
+/* Output Panel */
+.ah-output-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.solution-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.solution-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--spacing-4);
+}
+
+.concept-badge {
+  background: rgba(108, 99, 255, 0.2);
+  color: #fff;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  border: 1px solid rgba(108, 99, 255, 0.5);
+}
+
+.solution-actions {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.answer-section h3, .explanation-section h3 {
+  font-size: 1.1rem;
+  margin-bottom: var(--spacing-3);
+  color: var(--color-text);
+}
+
+.answer-box {
+  background: rgba(0, 245, 212, 0.1);
+  border-left: 4px solid var(--color-accent);
+  padding: var(--spacing-4);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-bottom: var(--spacing-6);
+}
+
+.steps-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.step-item {
+  display: flex;
+  gap: var(--spacing-3);
+  background: var(--color-surface-hover);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.step-number {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: var(--color-primary);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.step-text {
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+/* Empty State */
+.ah-output-panel .empty-state {
+  height: 100%;
+  border-style: dashed;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .ah-layout {
+    grid-template-columns: 1fr;
+  }
+}

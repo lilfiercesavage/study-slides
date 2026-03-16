@@ -1,0 +1,38 @@
+{
+  "title": "",
+  "authors": [],
+  "abstract": "",
+  "keywords": [],
+  "sections": {
+    "introduction": {
+      "content": "",
+      "references": []
+    },
+    "background": {
+      "content": "",
+      "contextFiles": []
+    },
+    "methods": {
+      "content": ""
+    },
+    "results": {
+      "content": "",
+      "resultFiles": []
+    },
+    "discussion": {
+      "content": ""
+    },
+    "conclusion": {
+      "content": ""
+    },
+    "references": {
+      "items": []
+    }
+  },
+  "metadata": {
+    "createdAt": "",
+    "updatedAt": "",
+    "contextUploads": [],
+    "resultsUploads": []
+  }
+}
