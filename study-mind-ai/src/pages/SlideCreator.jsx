@@ -934,7 +934,12 @@ const SlideCreator = () => {
     setSlides(updated);
   };
 
-  const current = slides[activeIdx];
+  const current = slides[activeIdx] || slides[0];
+
+  // Ensure activeIdx is valid
+  if (activeIdx >= slides.length && slides.length > 0) {
+    setActiveIdx(0);
+  }
 
   return (
     <div className="page-container sc-page">
