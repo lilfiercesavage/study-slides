@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const geminiKey = process.env.GEMINI_API_KEY;
-const groqKey = process.env.GROQ_API_KEY;
+const geminiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+const groqKey = process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY;
 
 let genAI = null;
 if (geminiKey && !geminiKey.includes('your_')) {
