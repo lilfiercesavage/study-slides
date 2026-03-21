@@ -5,58 +5,91 @@ import { exportToPPTX, exportToPDF } from '../utils/exportSlides';
 import './SlideCreator.css';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DESIGN SYSTEM — 8 radically different visual themes, picked randomly
-// Each theme is a COMPLETE visual identity: colors, type style, card treatment
+// TEMPLATE POOL — 8 visually distinct templates inspired by slidemodel.com designs
+// Each template defines: colors, typography, cover style, bullet style, stat style
+// Templates are randomly selected per generation (seeded by topic)
 // ─────────────────────────────────────────────────────────────────────────────
-const DESIGN_THEMES = [
+const TEMPLATE_POOL = [
   {
-    id: 'bold-dark',
-    bg: '#070709', surface: '#111118', text: '#FFFFFF', muted: 'rgba(255,255,255,0.55)',
+    id: 'research-paper',
+    name: 'Research Paper',
+    description: 'Deep navy with coral accents — academic and authoritative',
+    bg: '#1a1a2e', surface: '#16213e', text: '#edf2f4', muted: 'rgba(237,242,244,0.5)',
+    border: 'rgba(237,242,244,0.1)', radius: '3px', fontMod: 'normal',
+    primary: '#e63946',
+    coverVariant: 'centered', bulletVariant: 'numbered', statVariant: 'card-row',
+    preferredTypes: ['cover', 'agenda', 'toc-spotlight', 'bullets', 'three-block', 'timeline-h', 'chart-slide', 'bullets', 'comparison-table', 'quote', 'thank-you'],
+  },
+  {
+    id: 'academic-proposal',
+    name: 'Academic Proposal',
+    description: 'Warm cream with deep brown — scholarly and inviting',
+    bg: '#F5F2EE', surface: '#FFFFFF', text: '#2C1810', muted: 'rgba(44,24,16,0.45)',
+    border: 'rgba(44,24,16,0.08)', radius: '2px', fontMod: 'normal',
+    primary: '#8B4513',
+    coverVariant: 'split-left', bulletVariant: 'hex-grid', statVariant: 'percentage-circles',
+    preferredTypes: ['cover', 'agenda', 'bullets', 'three-block', 'hex-grid', 'percentage-circles', 'bullets', 'icon-list', 'framework', 'thank-you'],
+  },
+  {
+    id: 'science-project',
+    name: 'Science Project',
+    description: 'Blue-violet gradient with orange tree accents — experimental and energetic',
+    bg: 'linear-gradient(135deg,#0d1b45 0%,#1a1a4e 50%,#2d1b69 100%)',
+    surface: 'rgba(255,255,255,0.05)', text: '#FFFFFF', muted: 'rgba(255,255,255,0.55)',
+    border: 'rgba(255,255,255,0.1)', radius: '6px', fontMod: 'normal',
+    primary: '#FF9999',
+    coverVariant: 'full-bleed', bulletVariant: 'tree-diagram', statVariant: 'vertical-cards',
+    preferredTypes: ['cover', 'agenda', 'bullets', 'timeline-h', 'chart-slide', 'three-block', 'bullets', 'tree-diagram', 'thank-you'],
+  },
+  {
+    id: 'training-session',
+    name: 'Training Session',
+    description: 'Vibrant multicolor bars — engaging and interactive',
+    bg: '#F8F9FA', surface: '#FFFFFF', text: '#212529', muted: 'rgba(33,37,41,0.5)',
+    border: 'rgba(0,0,0,0.08)', radius: '8px', fontMod: 'normal',
+    primary: '#0066CC',
+    coverVariant: 'split-right', bulletVariant: 'color-bars', statVariant: 'card-row',
+    preferredTypes: ['cover', 'agenda', 'bullets', 'color-bars', 'bullets', 'icon-list', 'three-block', 'thank-you'],
+  },
+  {
+    id: 'lecture-presentation',
+    name: 'Lecture Presentation',
+    description: 'Clean white with teal accents — clear and focused',
+    bg: '#FFFFFF', surface: '#F0F9F9', text: '#1A1A1A', muted: 'rgba(0,0,0,0.45)',
+    border: 'rgba(0,0,0,0.08)', radius: '4px', fontMod: 'normal',
+    primary: '#00897B',
+    coverVariant: 'centered', bulletVariant: 'icon-dot', statVariant: 'percentage-circles',
+    preferredTypes: ['cover', 'agenda', 'bullets', 'icon-list', 'timeline-h', 'percentage-circles', 'quote', 'thank-you'],
+  },
+  {
+    id: 'essay-presentation',
+    name: 'Essay Presentation',
+    description: 'Soft lavender with dark purple — elegant and readable',
+    bg: '#F3F0FF', surface: '#FFFFFF', text: '#2D1B69', muted: 'rgba(45,27,105,0.5)',
+    border: 'rgba(45,27,105,0.1)', radius: '6px', fontMod: 'normal',
+    primary: '#6c3dcc',
+    coverVariant: 'split-left', bulletVariant: 'dash-list', statVariant: 'card-row',
+    preferredTypes: ['cover', 'toc-spotlight', 'bullets', 'bullets', 'three-block', 'quote', 'thank-you'],
+  },
+  {
+    id: 'chapter-overview',
+    name: 'Chapter Overview',
+    description: 'Electric yellow on black — bold and memorable',
+    bg: '#0a0a0a', surface: '#1a1a1a', text: '#FFFFFF', muted: 'rgba(255,255,255,0.5)',
     border: 'rgba(255,255,255,0.08)', radius: '0px', fontMod: 'uppercase',
-    coverVariant: 'full-bleed', bulletVariant: 'numbered',
+    primary: '#FFD700',
+    coverVariant: 'full-bleed', bulletVariant: 'chapter-num', statVariant: 'card-row',
+    preferredTypes: ['cover', 'agenda', 'bullets', 'chapter-num', 'bullets', 'chart-slide', 'thank-you'],
   },
   {
-    id: 'editorial-light',
-    bg: '#F5F2EE', surface: '#FFFFFF', text: '#1A1A1A', muted: 'rgba(0,0,0,0.45)',
-    border: 'rgba(0,0,0,0.1)', radius: '2px', fontMod: 'normal',
-    coverVariant: 'centered', bulletVariant: 'dash-list',
-  },
-  {
-    id: 'navy-gold',
-    bg: '#0A1628', surface: '#0F2040', text: '#F0E6C8', muted: 'rgba(240,230,200,0.5)',
-    border: 'rgba(240,230,200,0.12)', radius: '4px', fontMod: 'normal',
-    coverVariant: 'split-right', bulletVariant: 'icon-dot',
-  },
-  {
-    id: 'vivid-gradient',
-    bg: 'linear-gradient(135deg,#1a0533 0%,#0d1b45 100%)', surface: 'rgba(255,255,255,0.06)',
-    text: '#FFFFFF', muted: 'rgba(255,255,255,0.5)',
-    border: 'rgba(255,255,255,0.1)', radius: '12px', fontMod: 'normal',
-    coverVariant: 'centered', bulletVariant: 'card-grid',
-  },
-  {
-    id: 'warm-cream',
-    bg: '#FDF6EC', surface: '#FFF8F0', text: '#2C1810', muted: 'rgba(44,24,16,0.45)',
-    border: 'rgba(44,24,16,0.1)', radius: '8px', fontMod: 'normal',
-    coverVariant: 'split-left', bulletVariant: 'dash-list',
-  },
-  {
-    id: 'tech-neon',
-    bg: '#050510', surface: '#0A0A20', text: '#E0E8FF', muted: 'rgba(224,232,255,0.45)',
-    border: 'rgba(98,255,200,0.15)', radius: '4px', fontMod: 'monospace',
-    coverVariant: 'full-bleed', bulletVariant: 'numbered',
-  },
-  {
-    id: 'forest-organic',
-    bg: '#0D1F0F', surface: '#142116', text: '#E8F5E9', muted: 'rgba(232,245,233,0.5)',
-    border: 'rgba(232,245,233,0.1)', radius: '16px', fontMod: 'normal',
-    coverVariant: 'split-right', bulletVariant: 'icon-dot',
-  },
-  {
-    id: 'corporate-slate',
-    bg: '#1C2333', surface: '#232B3E', text: '#E8ECF4', muted: 'rgba(232,236,244,0.5)',
-    border: 'rgba(232,236,244,0.08)', radius: '6px', fontMod: 'normal',
-    coverVariant: 'split-left', bulletVariant: 'card-grid',
+    id: 'lab-report',
+    name: 'Lab Report',
+    description: 'Clinical teal with white — precise and scientific',
+    bg: '#E8F4F8', surface: '#FFFFFF', text: '#0D3B4C', muted: 'rgba(13,59,76,0.5)',
+    border: 'rgba(13,59,76,0.12)', radius: '4px', fontMod: 'normal',
+    primary: '#0288D1',
+    coverVariant: 'split-right', bulletVariant: 'numbered', statVariant: 'chart-slide',
+    preferredTypes: ['cover', 'agenda', 'bullets', 'comparison-table', 'chart-slide', 'bullets', 'framework', 'thank-you'],
   },
 ];
 
@@ -318,17 +351,383 @@ const QuoteSlide = ({ slide, theme, dt, n, total }) => (
   </div>
 );
 
+// ── AGENDA ─────────────────────────────────────────────────────────────────
+const AgendaSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-agenda" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="ag-header">
+      {slide.accent && <span className="ag-accent" style={{ color: theme.primary, fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{slide.accent}</span>}
+      <h2 className="ag-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="ag-rule" style={{ background: theme.primary }} />
+    </div>
+    <div className="ag-list">
+      {(slide.items || slide.topics || []).map((item, i) => (
+        <div key={i} className="ag-item" style={{ borderLeft: `3px solid ${theme.primary}55` }}>
+          <span className="ag-num" style={{ color: theme.primary, fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{String(i + 1).padStart(2, '0')}</span>
+          <span className="ag-text" style={{ color: dt.text }}>{typeof item === 'string' ? item : item.text}</span>
+        </div>
+      ))}
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── TIMELINE H ─────────────────────────────────────────────────────────────
+const TimelineHSlide = ({ slide, theme, dt, n, total }) => {
+  const items = slide.items || slide.stages || [];
+  return (
+    <div className="sl sl-timeline-h" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+      <div className="tlh-header">
+        {slide.accent && <span className="tlh-accent" style={{ color: theme.primary }}>{slide.accent}</span>}
+        <h2 className="tlh-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+        <div className="tlh-rule" style={{ background: theme.primary }} />
+      </div>
+      <div className="tlh-track">
+        <div className="tlh-line" style={{ background: theme.primary + '40' }} />
+        <div className="tlh-nodes">
+          {items.map((item, i) => (
+            <div key={i} className="tlh-node">
+              <div className="tlh-dot" style={{ background: theme.primary, border: `3px solid ${dt.bg.startsWith('linear') ? '#0d0d1a' : dt.bg}` }} />
+              <div className="tlh-card" style={{ background: dt.surface, border: `1px solid ${theme.primary}30`, borderRadius: dt.radius }}>
+                <span className="tlh-node-label" style={{ color: theme.primary, fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{item.label || item.title}</span>
+                <span className="tlh-node-desc" style={{ color: dt.muted }}>{item.description || item.desc || item.detail || ''}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+    </div>
+  );
+};
+
+// ── THREE BLOCK ────────────────────────────────────────────────────────────
+const ThreeBlockSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-three-block" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="tb-header">
+      <h2 className="tb-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="tb-rule" style={{ background: theme.primary }} />
+    </div>
+    <div className="tb-blocks">
+      {(slide.blocks || slide.items || []).map((block, i) => (
+        <div key={i} className="tb-block" style={{ background: dt.surface, borderTop: `4px solid ${theme.primary}`, borderRadius: `0 0 ${dt.radius} ${dt.radius}` }}>
+          <span className="tb-icon" style={{ color: theme.primary, fontSize: '1.5em' }}>{block.icon || (i === 0 ? '?' : i === 1 ? '!' : '*')}</span>
+          <h3 className="tb-block-title" style={{ color: dt.text }}>{block.title}</h3>
+          <p className="tb-block-body" style={{ color: dt.muted }}>{block.body || block.description}</p>
+        </div>
+      ))}
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── HEX GRID ───────────────────────────────────────────────────────────────
+const HexGridSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-hex-grid" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="hg-header">
+      <h2 className="hg-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="hg-rule" style={{ background: theme.primary }} />
+    </div>
+    <div className="hg-grid">
+      {(slide.items || []).map((item, i) => (
+        <div key={i} className="hg-cell" style={{ background: `${theme.primary}18`, border: `2px solid ${theme.primary}50`, clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)' }}>
+          <span className="hg-icon" style={{ color: theme.primary }}>{item.icon || '✦'}</span>
+          <span className="hg-label" style={{ color: dt.text }}>{item.label || item.title}</span>
+          {item.description && <span className="hg-desc" style={{ color: dt.muted }}>{item.description}</span>}
+        </div>
+      ))}
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── PERCENTAGE CIRCLES ─────────────────────────────────────────────────────
+const PercentageCirclesSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-pct" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="pct-header">
+      <h2 className="pct-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="pct-rule" style={{ background: theme.primary }} />
+    </div>
+    <div className="pct-circles">
+      {(slide.stats || []).map((s, i) => (
+        <div key={i} className="pct-item">
+          <div className="pct-ring" style={{ borderColor: `${theme.primary}25`, borderTopColor: theme.primary }}>
+            <span className="pct-val" style={{ color: theme.primary, fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{s.value}</span>
+          </div>
+          <span className="pct-label" style={{ color: dt.text }}>{s.label}</span>
+          {s.detail && <span className="pct-detail" style={{ color: dt.muted }}>{s.detail}</span>}
+        </div>
+      ))}
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── COMPARISON TABLE ──────────────────────────────────────────────────────
+const ComparisonTableSlide = ({ slide, theme, dt, n, total }) => {
+  const rows = slide.rows || slide.items || [];
+  const leftLabel = slide.leftLabel || 'Approach A';
+  const rightLabel = slide.rightLabel || 'Approach B';
+  return (
+    <div className="sl sl-comparison" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+      <div className="cp-header">
+        <h2 className="cp-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+        <div className="cp-rule" style={{ background: theme.primary }} />
+      </div>
+      <div className="cp-table">
+        <div className="cp-col-header cp-left" style={{ borderBottom: `3px solid ${theme.primary}` }}>
+          <span style={{ color: theme.primary, fontWeight: 700 }}>{leftLabel}</span>
+        </div>
+        <div className="cp-col-header cp-right" style={{ borderBottom: `3px solid ${theme.primary}` }}>
+          <span style={{ color: theme.primary, fontWeight: 700 }}>{rightLabel}</span>
+        </div>
+        {rows.map((row, i) => (
+          <React.Fragment key={i}>
+            <div className="cp-cell cp-left" style={{ background: `${theme.primary}08`, borderBottom: `1px solid ${theme.primary}20` }}>
+              <span style={{ color: dt.text, fontSize: 'clamp(0.6rem, 1.1vw, 0.82rem)' }}>{row.left || row.optionA || row[0]}</span>
+            </div>
+            <div className="cp-cell cp-right" style={{ background: dt.surface, borderBottom: `1px solid ${theme.primary}20` }}>
+              <span style={{ color: dt.text, fontSize: 'clamp(0.6rem, 1.1vw, 0.82rem)' }}>{row.right || row.optionB || row[1]}</span>
+            </div>
+          </React.Fragment>
+        ))}
+      </div>
+      <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+    </div>
+  );
+};
+
+// ── SECTION HEADER ─────────────────────────────────────────────────────────
+const SectionHeaderSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-section-header" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="sh-deco" style={{ background: `${theme.primary}15`, borderTop: `1px solid ${theme.primary}30` }} />
+    <div className="sh-content">
+      {slide.number && <span className="sh-num" style={{ color: theme.primary, fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{slide.number}</span>}
+      <h2 className="sh-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="sh-rule" style={{ background: theme.primary }} />
+      {slide.subtitle && <p className="sh-sub" style={{ color: dt.muted }}>{slide.subtitle}</p>}
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted='rgba(255,255,255,0.35)' />
+  </div>
+);
+
+// ── ICON LIST ──────────────────────────────────────────────────────────────
+const IconListSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-icon-list" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="il-header">
+      {slide.accent && <span className="il-accent" style={{ color: theme.primary }}>{slide.accent}</span>}
+      <h2 className="il-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="il-rule" style={{ background: theme.primary }} />
+    </div>
+    <div className="il-items">
+      {(slide.items || slide.bullets || []).map((item, i) => (
+        <div key={i} className="il-item" style={{ borderLeft: `3px solid ${theme.primary}`, background: dt.surface, borderRadius: `0 ${dt.radius} ${dt.radius} 0` }}>
+          <span className="il-icon" style={{ color: theme.primary }}>{item.icon || '▸'}</span>
+          <div className="il-text">
+            <span className="il-item-title" style={{ color: dt.text }}>{item.title || item.label || item}</span>
+            {item.description && <span className="il-item-desc" style={{ color: dt.muted }}>{item.description}</span>}
+          </div>
+        </div>
+      ))}
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── THANK YOU ──────────────────────────────────────────────────────────────
+const ThankYouSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-thank-you" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="ty-icon" style={{ color: theme.primary }}>{slide.icon || '✓'}</div>
+    <h2 className="ty-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title || 'Thank You'}</h2>
+    <div className="ty-rule" style={{ background: theme.primary }} />
+    {slide.subtitle && <p className="ty-sub" style={{ color: dt.muted }}>{slide.subtitle}</p>}
+    {slide.contact && <div className="ty-contact" style={{ color: dt.muted }}>{slide.contact}</div>}
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── TOC SPOTLIGHT ──────────────────────────────────────────────────────────
+const TocSpotlightSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-toc" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="toc-header">
+      <h2 className="toc-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="toc-rule" style={{ background: theme.primary }} />
+    </div>
+    <div className="toc-items">
+      {(slide.items || []).map((item, i) => {
+        const isActive = slide.activeIndex === undefined ? i === 0 : i === slide.activeIndex;
+        return (
+          <div key={i} className="toc-item" style={{ background: isActive ? `${theme.primary}18` : 'transparent', borderLeft: `4px solid ${isActive ? theme.primary : theme.primary + '30'}` }}>
+            <span className="toc-num" style={{ color: isActive ? theme.primary : theme.primary + '50', fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{String(i + 1).padStart(2, '0')}</span>
+            <span className="toc-text" style={{ color: isActive ? dt.text : dt.muted, fontWeight: isActive ? 700 : 400 }}>{typeof item === 'string' ? item : item.title || item.text}</span>
+          </div>
+        );
+      })}
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── CHART SLIDE ────────────────────────────────────────────────────────────
+const ChartSlide = ({ slide, theme, dt, n, total }) => {
+  const data = slide.data || slide.stats || [];
+  const maxVal = Math.max(...data.map(d => typeof d.value === 'number' ? d.value : parseFloat(d.value) || 100), 1);
+  return (
+    <div className="sl sl-chart" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+      <div className="ch-header">
+        <h2 className="ch-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+        <div className="ch-rule" style={{ background: theme.primary }} />
+        {slide.subtitle && <p className="ch-subtitle" style={{ color: dt.muted }}>{slide.subtitle}</p>}
+      </div>
+      <div className="ch-bars">
+        {data.map((d, i) => {
+          const val = typeof d.value === 'number' ? d.value : parseFloat(d.value) || 0;
+          const pct = Math.min((val / maxVal) * 100, 100);
+          return (
+            <div key={i} className="ch-bar-row">
+              <span className="ch-bar-label" style={{ color: dt.text }}>{d.label}</span>
+              <div className="ch-bar-track" style={{ background: `${theme.primary}20`, borderRadius: dt.radius }}>
+                <div className="ch-bar-fill" style={{ width: `${pct}%`, background: theme.primary, borderRadius: dt.radius }} />
+              </div>
+              <span className="ch-bar-val" style={{ color: theme.primary, fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{d.value}</span>
+            </div>
+          );
+        })}
+      </div>
+      <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+    </div>
+  );
+};
+
+// ── FRAMEWORK ──────────────────────────────────────────────────────────────
+const FrameworkSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-framework" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="fw-header">
+      <h2 className="fw-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="fw-rule" style={{ background: theme.primary }} />
+    </div>
+    <div className="fw-layers">
+      {(slide.layers || []).map((layer, i) => (
+        <div key={i} className="fw-layer" style={{ background: dt.surface, border: `1px solid ${theme.primary}40`, borderRadius: dt.radius }}>
+          <span className="fw-layer-title" style={{ color: theme.primary, fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{layer.title}</span>
+          <span className="fw-layer-desc" style={{ color: dt.muted }}>{layer.description || layer.desc}</span>
+        </div>
+      ))}
+    </div>
+    {slide.description && <p className="fw-body" style={{ color: dt.muted }}>{slide.description}</p>}
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── CHAPTER NUM ────────────────────────────────────────────────────────────
+const ChapterNumSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-chapter-num" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="cn-left">
+      <span className="cn-big-num" style={{ color: theme.primary, fontFamily: dt.fontMod === 'monospace' ? 'monospace' : 'inherit' }}>{slide.number || '01'}</span>
+    </div>
+    <div className="cn-right" style={{ background: dt.surface }}>
+      <h2 className="cn-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="cn-rule" style={{ background: theme.primary }} />
+      {slide.subtitle && <p className="cn-sub" style={{ color: dt.muted }}>{slide.subtitle}</p>}
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── TREE DIAGRAM ───────────────────────────────────────────────────────────
+const TreeDiagramSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-tree" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="tr-header">
+      <h2 className="tr-title" style={{ color: dt.text, textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="tr-rule" style={{ background: theme.primary }} />
+    </div>
+    <div className="tr-tree">
+      <div className="tr-root" style={{ background: theme.primary, borderRadius: dt.radius }}>
+        <span style={{ color: '#fff', fontWeight: 700, fontSize: 'clamp(0.65rem, 1.3vw, 0.95rem)' }}>{slide.root}</span>
+      </div>
+      <div className="tr-branches">
+        {(slide.branches || []).map((branch, i) => (
+          <div key={i} className="tr-branch">
+            <div className="tr-connector" style={{ borderColor: theme.primary + '60' }} />
+            <div className="tr-leaf" style={{ background: dt.surface, border: `1px solid ${theme.primary}40`, borderRadius: dt.radius }}>
+              <span style={{ color: dt.text, fontSize: 'clamp(0.5rem, 0.95vw, 0.72rem)' }}>{branch}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── WHITEBOARD ─────────────────────────────────────────────────────────────
+const WhiteboardSlide = ({ slide, theme, dt, n, total }) => (
+  <div className="sl sl-whiteboard" style={{ background: dt.bg.startsWith('linear') ? dt.bg : dt.bg }}>
+    <div className="wb-content" style={{ background: '#ffffff', borderRadius: `0 0 ${dt.radius} ${dt.radius}` }}>
+      <h2 className="wb-title" style={{ color: '#1a1a1a', textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+      <div className="wb-notes">
+        {(slide.notes || slide.bullets || []).map((note, i) => (
+          <div key={i} className="wb-note" style={{ borderLeft: `3px solid ${theme.primary}` }}>
+            <span style={{ color: '#333', fontSize: 'clamp(0.6rem, 1.1vw, 0.85rem)', lineHeight: 1.5 }}>{note}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <Footer n={n} total={total} accent={theme.primary} muted={dt.muted} />
+  </div>
+);
+
+// ── COLOR BARS ─────────────────────────────────────────────────────────────
+const ColorBarsSlide = ({ slide, theme, dt, n, total }) => {
+  const items = slide.items || slide.topics || [];
+  const colors = ['#0066CC', '#FF9900', '#99CC33', '#663399', '#CC3333'];
+  return (
+    <div className="sl sl-color-bars" style={{ background: '#F8F9FA' }}>
+      <div className="cb-header">
+        <h2 className="cb-title" style={{ color: '#212529', textTransform: dt.fontMod === 'uppercase' ? 'uppercase' : 'none' }}>{slide.title}</h2>
+        <div className="cb-rule" style={{ background: '#0066CC' }} />
+      </div>
+      <div className="cb-bars">
+        {items.map((item, i) => (
+          <div key={i} className="cb-row" style={{ borderLeft: `5px solid ${colors[i % colors.length]}` }}>
+            <span className="cb-num" style={{ color: colors[i % colors.length] }}>{String(i + 1).padStart(2, '0')}</span>
+            <div className="cb-bar-fill" style={{ width: `${Math.max(30, 100 - i * 15)}%`, background: colors[i % colors.length] + '25' }}>
+              <span className="cb-text" style={{ color: '#212529' }}>{typeof item === 'string' ? item : item.title || item.text}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <Footer n={n} total={total} accent="#0066CC" muted="rgba(33,37,41,0.5)" />
+    </div>
+  );
+};
+
 // ── DISPATCH ───────────────────────────────────────────────────────────────
 const renderSlide = (slide, theme, dt, n, total) => {
   const props = { slide, theme, dt, n, total };
   switch (slide?.type) {
-    case 'cover':   return <CoverSlide {...props} />;
-    case 'bullets': return <BulletsSlide {...props} />;
-    case 'split':   return <SplitSlide {...props} />;
-    case 'stat':    return <StatSlide {...props} />;
-    case 'quote':   return <QuoteSlide {...props} />;
-    case 'content': return <BulletsSlide {...props} slide={{ ...slide, bullets: slide.content }} />;
-    default:        return <BulletsSlide {...props} />;
+    case 'cover':              return <CoverSlide {...props} />;
+    case 'bullets':            return <BulletsSlide {...props} />;
+    case 'split':              return <SplitSlide {...props} />;
+    case 'stat':               return <StatSlide {...props} />;
+    case 'quote':              return <QuoteSlide {...props} />;
+    case 'content':            return <BulletsSlide {...props} slide={{ ...slide, bullets: slide.content }} />;
+    case 'agenda':             return <AgendaSlide {...props} />;
+    case 'timeline-h':         return <TimelineHSlide {...props} />;
+    case 'three-block':        return <ThreeBlockSlide {...props} />;
+    case 'hex-grid':           return <HexGridSlide {...props} />;
+    case 'percentage-circles': return <PercentageCirclesSlide {...props} />;
+    case 'comparison-table':   return <ComparisonTableSlide {...props} />;
+    case 'section-header':     return <SectionHeaderSlide {...props} />;
+    case 'icon-list':          return <IconListSlide {...props} />;
+    case 'thank-you':          return <ThankYouSlide {...props} />;
+    case 'toc-spotlight':      return <TocSpotlightSlide {...props} />;
+    case 'chart-slide':        return <ChartSlide {...props} />;
+    case 'framework':          return <FrameworkSlide {...props} />;
+    case 'chapter-num':        return <ChapterNumSlide {...props} />;
+    case 'tree-diagram':       return <TreeDiagramSlide {...props} />;
+    case 'whiteboard':         return <WhiteboardSlide {...props} />;
+    case 'color-bars':         return <ColorBarsSlide {...props} />;
+    default:                   return <BulletsSlide {...props} />;
   }
 };
 
@@ -371,6 +770,107 @@ const EditPanel = ({ slide, onChange }) => {
         <div className="ep-field"><label>Quote</label><textarea rows={4} value={slide.quote || ''} onChange={e => onChange('quote', e.target.value)} /></div>
         <div className="ep-field"><label>Attribution</label><input value={slide.attribution || ''} onChange={e => onChange('attribution', e.target.value)} /></div>
       </>}
+      {type === 'agenda' && <>
+        <div className="ep-field">
+          <label>Agenda items (one per line)</label>
+          <textarea rows={8} value={(slide.items || slide.topics || []).join('\n')}
+            onChange={e => onChange('items', e.target.value.split('\n'))} />
+        </div>
+      </>}
+      {type === 'toc-spotlight' && <>
+        <div className="ep-field">
+          <label>Topics (one per line)</label>
+          <textarea rows={8} value={(slide.items || []).join('\n')}
+            onChange={e => onChange('items', e.target.value.split('\n'))} />
+        </div>
+      </>}
+      {type === 'timeline-h' && <>
+        <div className="ep-field"><label>Accent</label><input value={slide.accent || ''} onChange={e => onChange('accent', e.target.value)} /></div>
+        <div className="ep-field"><label>Stages (JSON)</label>
+          <textarea rows={6} value={JSON.stringify(slide.items || slide.stages || [], null, 2)}
+            onChange={e => { try { onChange('items', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'three-block' && <>
+        <div className="ep-field"><label>Blocks (JSON)</label>
+          <textarea rows={8} value={JSON.stringify(slide.blocks || [], null, 2)}
+            onChange={e => { try { onChange('blocks', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'hex-grid' && <>
+        <div className="ep-field"><label>Items (JSON)</label>
+          <textarea rows={8} value={JSON.stringify(slide.items || [], null, 2)}
+            onChange={e => { try { onChange('items', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'percentage-circles' && <>
+        <div className="ep-field"><label>Stats (JSON)</label>
+          <textarea rows={6} value={JSON.stringify(slide.stats || [], null, 2)}
+            onChange={e => { try { onChange('stats', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'comparison-table' && <>
+        <div className="ep-field"><label>Left Label</label><input value={slide.leftLabel || ''} onChange={e => onChange('leftLabel', e.target.value)} /></div>
+        <div className="ep-field"><label>Right Label</label><input value={slide.rightLabel || ''} onChange={e => onChange('rightLabel', e.target.value)} /></div>
+        <div className="ep-field"><label>Rows (JSON)</label>
+          <textarea rows={8} value={JSON.stringify(slide.rows || [], null, 2)}
+            onChange={e => { try { onChange('rows', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'icon-list' && <>
+        <div className="ep-field"><label>Items (JSON)</label>
+          <textarea rows={8} value={JSON.stringify(slide.items || [], null, 2)}
+            onChange={e => { try { onChange('items', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'chart-slide' && <>
+        <div className="ep-field"><label>Subtitle</label><input value={slide.subtitle || ''} onChange={e => onChange('subtitle', e.target.value)} /></div>
+        <div className="ep-field"><label>Data (JSON)</label>
+          <textarea rows={8} value={JSON.stringify(slide.data || slide.stats || [], null, 2)}
+            onChange={e => { try { onChange('data', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'framework' && <>
+        <div className="ep-field"><label>Description</label><textarea rows={2} value={slide.description || ''} onChange={e => onChange('description', e.target.value)} /></div>
+        <div className="ep-field"><label>Layers (JSON)</label>
+          <textarea rows={8} value={JSON.stringify(slide.layers || [], null, 2)}
+            onChange={e => { try { onChange('layers', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'chapter-num' && <>
+        <div className="ep-field"><label>Number</label><input value={slide.number || ''} onChange={e => onChange('number', e.target.value)} /></div>
+        <div className="ep-field"><label>Subtitle</label><input value={slide.subtitle || ''} onChange={e => onChange('subtitle', e.target.value)} /></div>
+      </>}
+      {type === 'tree-diagram' && <>
+        <div className="ep-field"><label>Root</label><input value={slide.root || ''} onChange={e => onChange('root', e.target.value)} /></div>
+        <div className="ep-field"><label>Branches (JSON array)</label>
+          <textarea rows={6} value={JSON.stringify(slide.branches || [], null, 2)}
+            onChange={e => { try { onChange('branches', JSON.parse(e.target.value)); } catch {} }} />
+        </div>
+      </>}
+      {type === 'whiteboard' && <>
+        <div className="ep-field">
+          <label>Notes (one per line)</label>
+          <textarea rows={8} value={(slide.notes || slide.bullets || []).join('\n')}
+            onChange={e => onChange('notes', e.target.value.split('\n'))} />
+        </div>
+      </>}
+      {type === 'section-header' && <>
+        <div className="ep-field"><label>Number</label><input value={slide.number || ''} onChange={e => onChange('number', e.target.value)} /></div>
+        <div className="ep-field"><label>Subtitle</label><input value={slide.subtitle || ''} onChange={e => onChange('subtitle', e.target.value)} /></div>
+      </>}
+      {type === 'thank-you' && <>
+        <div className="ep-field"><label>Icon</label><input value={slide.icon || ''} onChange={e => onChange('icon', e.target.value)} /></div>
+        <div className="ep-field"><label>Subtitle</label><input value={slide.subtitle || ''} onChange={e => onChange('subtitle', e.target.value)} /></div>
+        <div className="ep-field"><label>Contact</label><input value={slide.contact || ''} onChange={e => onChange('contact', e.target.value)} /></div>
+      </>}
+      {type === 'color-bars' && <>
+        <div className="ep-field">
+          <label>Topics (one per line)</label>
+          <textarea rows={6} value={(slide.items || slide.topics || []).join('\n')}
+            onChange={e => onChange('items', e.target.value.split('\n'))} />
+        </div>
+      </>}
     </div>
   );
 };
@@ -384,7 +884,7 @@ const SlideCreator = () => {
   const [tone, setTone] = useState('Professional');
   const [slides, setSlides] = useState([]);
   const [theme, setTheme] = useState({ primary: '#6c63ff' });
-  const [dt, setDt] = useState(DESIGN_THEMES[0]);
+  const [dt, setDt] = useState(TEMPLATE_POOL[0]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const [refFile, setRefFile] = useState(null);
@@ -419,10 +919,10 @@ const SlideCreator = () => {
     try {
       const data = await makeSlides(topic, slideCount, tone, refText);
       setSlides(data.slides);
-      setTheme({ primary: data.theme.primary || '#6c63ff' });
-      // Randomly pick design theme — seeded by topic length for consistency within session
+      setTheme({ primary: data.theme?.primary || TEMPLATE_POOL[0].primary });
       const seed = (topic.length * 7 + Math.random() * 100) | 0;
-      setDt(DESIGN_THEMES[seed % DESIGN_THEMES.length]);
+      const pickedTemplate = TEMPLATE_POOL[seed % TEMPLATE_POOL.length];
+      setDt(pickedTemplate);
       setActiveIdx(0);
       setIsEditing(false);
     } catch {}
@@ -506,7 +1006,7 @@ const SlideCreator = () => {
             {slides.length > 0 && (
               <div className="dt-badge" style={{ borderColor: theme.primary + '40' }}>
                 <span className="dt-dot" style={{ background: theme.primary }} />
-                <span className="dt-name">Design: <strong>{dt.id}</strong></span>
+                <span className="dt-name">Template: <strong>{dt.name}</strong></span>
               </div>
             )}
           </div>
@@ -518,7 +1018,7 @@ const SlideCreator = () => {
             <div className="sc-empty">
               <div style={{ fontSize: '3rem', opacity: 0.3 }}>🎞️</div>
               <h3>Ready to create</h3>
-              <p>Every generation picks a unique visual style. No two decks look alike.</p>
+              <p>8 unique templates — randomly selected per topic. Cover, agenda, timeline, charts, and more.</p>
             </div>
           ) : (
             <>

@@ -110,6 +110,29 @@ export const exportToPPTX = async (slides, topic, theme = {}) => {
       if (slide.attribution) {
         s.addText(slide.attribution, { x: 0.5, y: 4.1, w: 9.0, h: 0.5, fontSize: 14, color: textC, fontFace: 'Calibri', align: 'center' });
       }
+
+    // ── THANK YOU ──────────────────────────────────────────────────────────
+    } else if (type === 'thank-you') {
+      s.background = { color: darkBg };
+      s.addText('✓', { x: 0, y: 1.0, w: 10, h: 1.5, fontSize: 80, color: primary, align: 'center' });
+      s.addText(slide.title || 'Thank You', { x: 0.5, y: 2.6, w: 9, h: 1.2, bold: true, fontSize: 40, color: textC, fontFace: 'Calibri', align: 'center', wrap: true });
+      s.addShape(pres.ShapeType.rect, { x: 4.0, y: 3.8, w: 2.0, h: 0.07, fill: { color: primary }, line: { type: 'none' } });
+      if (slide.subtitle) { s.addText(slide.subtitle, { x: 0.5, y: 4.0, w: 9, h: 0.6, fontSize: 16, color: textC, fontFace: 'Calibri', align: 'center', transparency: 40 }); }
+      if (slide.contact) { s.addText(slide.contact, { x: 0.5, y: 4.6, w: 9, h: 0.5, fontSize: 12, color: textC, fontFace: 'Calibri', align: 'center', transparency: 60 }); }
+
+    // ── GENERIC FALLBACK ───────────────────────────────────────────────────
+    } else {
+      s.background = { color: darkBg };
+      s.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: 0.15, h: 5.63, fill: { color: primary }, line: { type: 'none' } });
+      s.addText(slide.title || '', { x: 0.35, y: 0.4, w: 9.0, h: 1.0, bold: true, fontSize: 28, color: textC, fontFace: 'Calibri', wrap: true });
+      s.addShape(pres.ShapeType.rect, { x: 0.35, y: 1.4, w: 0.5, h: 0.07, fill: { color: primary }, line: { type: 'none' } });
+      const items = slide.items || slide.bullets || slide.topics || [];
+      items.slice(0, 8).forEach((b, bi) => {
+        const y = 1.7 + bi * 0.48;
+        if (y > 5.0) return;
+        const text = typeof b === 'string' ? b : (b.title || b.label || b.text || '');
+        s.addText(`${bi + 1}. ${text}`, { x: 0.35, y, w: 9.2, h: 0.45, fontSize: 14, color: textC, fontFace: 'Calibri', wrap: true });
+      });
     }
 
     // slide number badge (every slide)
@@ -255,6 +278,20 @@ export const exportToPDF = (slides, topic, theme = {}) => {
         doc.text(slide.attribution, W / 2, 70 + ql.length * 11, { align: 'center' });
         doc.setGState(doc.GState({ opacity: 1 }));
       }
+    } else {
+      doc.setFillColor(pr, pg, pb); doc.rect(0, 0, 4, H, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(tr, tg, tb);
+      doc.text(slide.title || '', 9, 26, { maxWidth: 270 });
+      doc.setFillColor(pr, pg, pb); doc.rect(9, 30, 16, 1.5, 'F');
+      const items = slide.items || slide.bullets || slide.topics || [];
+      let y = 42;
+      items.slice(0, 10).forEach((b, bi) => {
+        const text = typeof b === 'string' ? b : (b.title || b.label || b.text || '');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(13);
+        doc.setTextColor(tr, tg, tb); doc.setGState(doc.GState({ opacity: 0.85 }));
+        const lines = doc.splitTextToSize(`${bi + 1}. ${text}`, 260);
+        doc.text(lines, 9, y); y += lines.length * 7 + 4;
+      });
     }
 
     // slide number
